@@ -1,0 +1,14 @@
+{
+  "name": "meskernel-laser-distance-sensor-examples",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Node.js examples for reading a laser distance sensor and changing its Modbus slave ID",
+  "scripts": {
+    "read": "node examples/read_distance.js",
+    "change-id": "node examples/change_sensor_id.js"
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  }
+}
