@@ -110,3 +110,5 @@ node examples/read_distance.js COM4 5
 ## Disclaimer
 
 Example software is provided as-is, without warranty. Observe applicable laser safety precautions; do not stare into the beam or aim it at people or vehicles.
+
+## Buy at : https://ebay.io/m/rct1wP
