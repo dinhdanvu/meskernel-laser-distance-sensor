@@ -2,54 +2,66 @@
 
 Community-provided example scripts to read distance and change the device ID of a **Meskernel LDL-10 laser distance sensor (0.03–10 m)** using a serial connection and Modbus RTU-style commands.
 
-> **Important:** These are independent example scripts, not official manufacturer software. The wire functions and supply voltage **change when the RS485 interface board is removed**. Identify which configuration you have before applying power. USB adapters and power supplies are not included.
+> **Important:** These are independent example scripts, not official manufacturer software. The sensor is supplied with an RS485-to-TTL interface board pre-installed on its wiring. The wire functions and supply voltage are different depending on whether this board is installed or removed. Identify your hardware configuration before applying power.
+>
+> The RS485 interface board is included with the sensor configuration described here. A USB-to-RS485 adapter, USB-to-TTL adapter, and external power supplies are not included.
 
 ## Requirements
 
 - Node.js and npm
-- **RS485 configuration:** USB-to-RS485 adapter and regulated 5V supply
-- **UART TTL configuration (RS485 board removed):** USB-to-3.3V TTL UART adapter and regulated 3.3V supply
-- Windows, macOS or Linux computer
+- **RS485 configuration (board installed):** USB-to-RS485 adapter and regulated 5V supply
+- **UART TTL configuration (board removed):** USB-to-3.3V TTL UART adapter and regulated 3.3V supply
+- Windows, macOS, or Linux computer
 
 ## Wiring / Pinout
 
-### RS485 connection example (photo)
+### RS485 connection example
 
 ![Meskernel LDL-10 connected to a USB-to-RS485 adapter](docs/images/ldl10-rs485-wiring.jpg)
 
-*Example test setup showing the LDL-10 sensor, RS485 interface board and USB-to-RS485 adapter. The adapters shown are for testing and are not included with the sensor sale.*
+*Example test setup showing the LDL-10 sensor, RS485 interface board, and USB-to-RS485 adapter. The interface board is supplied pre-installed in the RS485 configuration. The USB adapter and power supply shown are testing equipment and are not included.*
 
+The following wire color mappings are provided by the seller for these two **different hardware configurations**.
 
-The following color mappings are provided by the seller for these two **different hardware configurations**.
-
-| Wire color | With RS485 board (5V) | Without RS485 board (3.3V UART TTL) |
+| Wire color | With RS485 board installed (5V) | Without RS485 board (3.3V UART TTL) |
 | --- | --- | --- |
 | **Red** | **+5V power** | **+3.3V power** |
+| **White** | Not used in this RS485 connection | **+3.3V power** (same pad as red) |
 | **Yellow** | **RS485 B** | **TXD (sensor output)** |
 | **Green** | **GND** | **RXD (sensor input)** |
 | **Black** | **RS485 A** | **GND** |
 
 ### Configuration A — RS485 board installed
 
+Use this configuration when the RS485 interface board is installed.
+
 - Red → regulated **5V**
 - Green → power **GND**
 - Yellow → USB-to-RS485 adapter **B**
 - Black → USB-to-RS485 adapter **A**
 
+The white wire is not used for this external RS485 connection.
+
 Use an appropriate RS485 adapter. A common ground may be required depending on the adapter and power setup. Some adapter manufacturers reverse A/B naming; consult their documentation.
 
 ### Configuration B — RS485 board removed (direct UART TTL)
 
-- Red → regulated **3.3V** (**not 5V**)
+Use this configuration only when the RS485 interface board has been removed and you are connecting directly to the sensor's UART pins.
+
+- Red **and White** → regulated **3.3V** (both wires are connected to the same 3.3V pad)
 - Black → **GND**
 - Yellow (**sensor TXD**) → USB-to-TTL adapter **RXD**
 - Green (**sensor RXD**) → USB-to-TTL adapter **TXD**
 
-Use **3.3V logic levels**, and connect grounds together. TX and RX are crossed because the sensor transmits to the adapter's receiver. **Never connect the sensor directly to a computer's RS232 serial port or RS485 A/B terminals in UART mode.**
+Use **3.3V logic levels** and connect grounds together. TX and RX are crossed because the sensor transmits to the adapter's receiver.
 
-**Warning:** Disconnect power before adding/removing the RS485 board or rewiring. The same wire colors have different functions in these two configurations. Do not supply 5V directly to the bare UART sensor. Confirm the exact board version and pinout before connecting.
+**Never apply 5V directly to the bare UART sensor's 3.3V power connection.** Never connect the sensor directly to a computer's RS232 serial port or RS485 A/B terminals in UART mode.
 
-The Node.js examples use a serial COM port at **115200 baud, 8N1** with Modbus RTU-style requests. They were originally used through an RS485 connection; direct UART compatibility must be confirmed on the actual sensor firmware before promising it to buyers. See [detailed wiring notes](docs/wiring.md).
+> **Warning:** Disconnect power before adding/removing the RS485 board or rewiring. The same wire colors have different functions in these two configurations. Confirm the exact board version and pinout before connecting.
+
+The Node.js examples use a serial COM port at **115200 baud, 8N1** with Modbus RTU-style requests. They were originally used through an RS485 connection; direct UART compatibility must be confirmed on the actual sensor firmware before promising it to buyers.
+
+See [detailed wiring notes](docs/wiring.md).
 
 ## Install
 
@@ -75,7 +87,9 @@ With the sensor on `COM4` and device ID `1`:
 node examples/read_distance.js COM4 1
 ```
 
-The script opens the port at **115200 baud, 8 data bits, no parity, 1 stop bit**, enables the laser, requests one measurement, prints `distance_mm` and `signal_quality`, then disables the laser. For example, `distance_mm=1250` represents **1.250 m**.
+The script opens the port at **115200 baud, 8 data bits, no parity, 1 stop bit**, enables the laser, requests one measurement, prints `distance_mm` and `signal_quality`, then disables the laser.
+
+For example, `distance_mm=1250` represents **1.250 m**.
 
 ## Change sensor ID (advanced)
 
@@ -97,7 +111,7 @@ node examples/read_distance.js COM4 5
 
 - **Port not found:** Replace `COM4` with the port assigned to your adapter.
 - **Port busy:** Close serial monitors and other applications using the port.
-- **No response:** Verify power, ground, RS485 A/B wiring, serial settings and device ID.
+- **No response:** Verify power, ground, RS485 A/B wiring, serial settings, and device ID.
 - **Invalid CRC / response too short:** Check wiring and adapter compatibility, and confirm your sensor's protocol/firmware.
 - **Unexpected distance:** Aim at a stable, opaque surface within the sensor's operating range and consult the manufacturer's specifications.
 
@@ -105,10 +119,12 @@ node examples/read_distance.js COM4 5
 
 - `examples/read_distance.js` — one distance measurement
 - `examples/change_sensor_id.js` — change ID and attempt verification
-- `docs/wiring.md` — interface precautions
+- `docs/wiring.md` — interface wiring and precautions
 
 ## Disclaimer
 
 Example software is provided as-is, without warranty. Observe applicable laser safety precautions; do not stare into the beam or aim it at people or vehicles.
 
-## Buy at : https://ebay.io/m/rct1wP
+## Buy
+
+[Purchase the Meskernel LDL-10 Laser Distance Sensor on eBay](https://ebay.io/m/rct1wP)
